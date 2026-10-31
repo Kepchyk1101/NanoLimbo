@@ -28,6 +28,7 @@ import ua.nanit.limbo.protocol.packets.PacketHandshake;
 import ua.nanit.limbo.protocol.packets.configuration.PacketFinishConfiguration;
 import ua.nanit.limbo.protocol.packets.configuration.PacketKnownPacks;
 import ua.nanit.limbo.protocol.packets.play.PacketPlayerInput;
+import ua.nanit.limbo.protocol.packets.play.PacketChatInput;
 import ua.nanit.limbo.protocol.packets.login.PacketLoginAcknowledged;
 import ua.nanit.limbo.protocol.packets.login.PacketLoginPluginRequest;
 import ua.nanit.limbo.protocol.packets.login.PacketLoginPluginResponse;
@@ -188,6 +189,12 @@ public class PacketHandler {
             gameProfile.setUsername(userName);
 
             conn.fireLoginSuccess();
+        }
+    }
+
+    public void handle(@NonNull ClientConnection conn, @NonNull PacketChatInput packet) {
+        if (!packet.getMessage().isEmpty()) {
+            conn.requestLobby();
         }
     }
 

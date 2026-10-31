@@ -155,6 +155,11 @@ public enum State {
     },
     PLAY {
         {
+            serverBound.register(PacketChatInput::new,
+                    map(0x07, V1_21_2, V1_21_5),
+                    map(0x08, V1_21_6, V1_21_11),
+                    map(0x09, V26_1, Version.getMax())
+            );
             serverBound.register(PacketPlayerInput::new,
                     map(0x28, V1_21_2, V1_21_2),
                     map(0x29, V1_21_4, V1_21_5),
