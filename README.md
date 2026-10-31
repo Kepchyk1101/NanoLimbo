@@ -102,6 +102,43 @@ Clients below 1.21 receive no effect packets. Invalid names or levels prevent
 startup with a configuration error. NanoLimbo does not simulate health, hunger,
 or other server-side effect mechanics.
 
+### Return to lobby on movement
+
+With the BungeeUtils proxy plugin, Minecraft **1.21.2+** players can return to a
+lobby by pressing a movement key or jump. Enable this in NanoLimbo's `settings.yml`:
+
+```yaml
+returnOnMovement:
+  enable: true
+  cooldownMillis: 2000
+```
+
+In BungeeUtils's `config.yml`, enable `lobby`, add this backend's proxy server
+name to `lobby.limboServers`, and configure the lobby pool in `lobby.servers`:
+
+```yaml
+lobby:
+  enable: true
+  limboServers:
+    - limbo1
+  servers:
+    - lobby-1
+    - lobby-2
+    # Add the rest of your lobby servers here.
+```
+
+BungeeUtils uses the same lobby selection for `/lobby` and movement requests,
+trying candidates in random order without repeats when the TCP connection fails.
+Backend login rejections, kicks, and redirects use BungeeCord's normal handling.
+Requests use the `bungeeutils:limbo` plugin channel with a single payload byte,
+`1`. Only requests from the player's current backend in `lobby.limboServers`
+are accepted. No server name or player identity is supplied in the payload.
+
+The feature is disabled by default. Mouse movement, sneak/sprint alone, and
+empty movement input do not trigger it. Protocols 1.21 and 1.21.1 have no movement-return
+support. Older clients can still join normally. Restart both servers after
+updating their configurations and JARs.
+
 ### Player info forwarding
 
 The server supports player info forwarding from the proxy. There are several types of info forwarding:

@@ -56,6 +56,13 @@ gameMode: 3
 #     icon: false
 playerEffects: []
 
+# Return to a lobby managed by BungeeUtils on WASD/jump input (1.21.2+ only).
+# Requires BungeeUtils with this backend listed in lobby.limboServers.
+# Mouse movement, sneak/sprint alone, and empty movement input do not trigger a return.
+returnOnMovement:
+  enable: false
+  cooldownMillis: 2000
+
 # Remove secure-chat toast
 # For 1.20.5+ clients
 secureProfile: false

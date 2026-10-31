@@ -61,6 +61,8 @@ public class ClientConnection extends ChannelInboundHandlerAdapter {
     private State state;
     private Version clientVersion;
     private SocketAddress address;
+    private boolean lobbyRequestSent;
+    private long lastLobbyRequestNanos;
 
     @Setter
     private int velocityLoginMessageId = -1;
@@ -194,6 +196,22 @@ public class ClientConnection extends ChannelInboundHandlerAdapter {
         } else {
             sendPlayPackets.run();
         }
+    }
+
+    public void requestLobby() {
+        if (!server.getConfig().isUseReturnOnMovement() || state != State.PLAY
+                || clientVersion.less(Version.V1_21_2) || !isConnected()) {
+            return;
+        }
+
+        long now = System.nanoTime();
+        long cooldown = TimeUnit.MILLISECONDS.toNanos(server.getConfig().getReturnOnMovementCooldownMillis());
+        if (lobbyRequestSent && now - lastLobbyRequestNanos < cooldown) {
+            return;
+        }
+        lobbyRequestSent = true;
+        lastLobbyRequestNanos = now;
+        sendPacket(PacketSnapshots.PACKET_RETURN_TO_LOBBY);
     }
 
     public void onLoginAcknowledgedReceived() {

@@ -51,6 +51,7 @@ public class PacketSnapshots {
     public static PacketSnapshot PACKET_JOIN_GAME;
     public static PacketSnapshot PACKET_SPAWN_POSITION;
     public static PacketSnapshot PACKET_PLUGIN_MESSAGE;
+    public static PacketSnapshot PACKET_RETURN_TO_LOBBY;
     public static PacketSnapshot PACKET_PLAYER_ABILITIES;
     public static PacketSnapshot PACKET_PLAYER_INFO;
     public static PacketSnapshot PACKET_DECLARE_COMMANDS;
@@ -166,6 +167,9 @@ public class PacketSnapshots {
         }
 
         PACKET_DECLARE_COMMANDS = PacketSnapshot.of(declareCommands);
+        // Protocol version 1: request a lobby selected by BungeeUtils.
+        PACKET_RETURN_TO_LOBBY = PacketSnapshot.of(new PacketPluginMessage(
+                LimboConstants.LOBBY_RETURN_CHANNEL, new byte[]{1}));
 
         if (server.getConfig().isUseHeaderAndFooter()) {
             PacketPlayerListHeader header = new PacketPlayerListHeader();

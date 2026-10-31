@@ -54,6 +54,8 @@ public final class LimboConfig {
     private int gameMode;
     private boolean secureProfile;
     private List<PlayerEffect> playerEffects;
+    private boolean useReturnOnMovement;
+    private long returnOnMovementCooldownMillis;
 
     private boolean useBrandName;
     private boolean useJoinMessage;
@@ -102,6 +104,11 @@ public final class LimboConfig {
         gameMode = conf.node("gameMode").getInt(3);
         secureProfile = conf.node("secureProfile").getBoolean(false);
         playerEffects = List.copyOf(conf.node("playerEffects").getList(PlayerEffect.class, List.of()));
+        useReturnOnMovement = conf.node("returnOnMovement", "enable").getBoolean(false);
+        returnOnMovementCooldownMillis = conf.node("returnOnMovement", "cooldownMillis").getLong(2000);
+        if (returnOnMovementCooldownMillis < 1) {
+            throw new IllegalArgumentException("returnOnMovement.cooldownMillis must be positive");
+        }
         useBrandName = conf.node("brandName", "enable").getBoolean();
         useJoinMessage = conf.node("joinMessage", "enable").getBoolean();
         useBossBar = conf.node("bossBar", "enable").getBoolean();
