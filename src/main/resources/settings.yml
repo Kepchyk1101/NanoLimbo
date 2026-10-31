@@ -44,6 +44,18 @@ headerAndFooter:
 # Spectator works on 1.8+ clients
 gameMode: 3
 
+# Permanent effects applied on join, for 1.21+ clients only.
+# Empty list disables effects. Names are case-insensitive; minecraft: prefixes are accepted.
+# Level is 1-256 (1 = effect level I). Particles and HUD icon default to false.
+# Effects unavailable on the client's version are skipped.
+# Example:
+# playerEffects:
+#   - type: NIGHT_VISION
+#     level: 1
+#     particles: false
+#     icon: false
+playerEffects: []
+
 # Remove secure-chat toast
 # For 1.20.5+ clients
 secureProfile: false

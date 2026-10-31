@@ -66,6 +66,42 @@ The installation process is simple.
 4. The server will create `settings.yml` file, which is the server configuration. 
 5. Configure it as you want and restart the server.
 
+### Permanent player effects
+
+For Minecraft **1.21+**, configure effects applied to every player on join:
+
+```yaml
+playerEffects:
+  - type: NIGHT_VISION
+    level: 1
+    particles: false
+    icon: false
+```
+
+Effects have infinite duration. `level` is **1–256**, where 1 means level I;
+`particles` and `icon` default to `false`. Names are case-insensitive and accept
+the `minecraft:` prefix, for example `minecraft:night_vision`.
+Set `playerEffects: []` (the default) to disable the feature. Existing configs
+without this section also keep effects disabled. Restart the server after editing.
+
+Supported names:
+
+```
+SPEED, SLOWNESS, HASTE, MINING_FATIGUE, STRENGTH, INSTANT_HEALTH,
+INSTANT_DAMAGE, JUMP_BOOST, NAUSEA, REGENERATION, RESISTANCE,
+FIRE_RESISTANCE, WATER_BREATHING, INVISIBILITY, BLINDNESS, NIGHT_VISION,
+HUNGER, WEAKNESS, POISON, WITHER, HEALTH_BOOST, ABSORPTION, SATURATION,
+GLOWING, LEVITATION, LUCK, BAD_LUCK (or UNLUCK), SLOW_FALLING,
+CONDUIT_POWER, DOLPHINS_GRACE, BAD_OMEN, HERO_OF_THE_VILLAGE, DARKNESS,
+TRIAL_OMEN, RAID_OMEN, WIND_CHARGED, WEAVING, OOZING, INFESTED,
+BREATH_OF_THE_NAUTILUS
+```
+
+`BREATH_OF_THE_NAUTILUS` requires **1.21.11+** and is skipped on older clients.
+Clients below 1.21 receive no effect packets. Invalid names or levels prevent
+startup with a configuration error. NanoLimbo does not simulate health, hunger,
+or other server-side effect mechanics.
+
 ### Player info forwarding
 
 The server supports player info forwarding from the proxy. There are several types of info forwarding:

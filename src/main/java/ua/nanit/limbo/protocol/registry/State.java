@@ -261,6 +261,12 @@ public enum State {
                     map(0x3E, V1_21_9, V1_21_11),
                     map(0x40, V26_1, Version.getMax())
             );
+            clientBound.register(PacketEntityEffect::new,
+                    map(0x76, V1_21, V1_21),
+                    map(0x7D, V1_21_2, V1_21_7),
+                    map(0x82, V1_21_9, V1_21_11),
+                    map(0x84, V26_1, Version.getMax())
+            );
             clientBound.register(PacketPlayerPositionAndLook::new,
                     map(0x08, V1_7_2, V1_8),
                     map(0x2E, V1_9, V1_12),

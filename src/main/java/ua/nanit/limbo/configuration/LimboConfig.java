@@ -38,6 +38,7 @@ import java.net.SocketAddress;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.util.List;
 
 @RequiredArgsConstructor
 @Getter
@@ -52,6 +53,7 @@ public final class LimboConfig {
     private DimensionType dimensionType;
     private int gameMode;
     private boolean secureProfile;
+    private List<PlayerEffect> playerEffects;
 
     private boolean useBrandName;
     private boolean useJoinMessage;
@@ -99,6 +101,7 @@ public final class LimboConfig {
         dimensionType = conf.node("dimension").get(DimensionType.class, DimensionType.THE_END);
         gameMode = conf.node("gameMode").getInt(3);
         secureProfile = conf.node("secureProfile").getBoolean(false);
+        playerEffects = List.copyOf(conf.node("playerEffects").getList(PlayerEffect.class, List.of()));
         useBrandName = conf.node("brandName", "enable").getBoolean();
         useJoinMessage = conf.node("joinMessage", "enable").getBoolean();
         useBossBar = conf.node("bossBar", "enable").getBoolean();
@@ -164,7 +167,7 @@ public final class LimboConfig {
 
     @NonNull
     private TypeSerializerCollection getSerializers() {
-        return TypeSerializerCollection.builder()
+        return TypeSerializerCollection.defaults().childBuilder()
                 .register(SocketAddress.class, new SocketAddressSerializer())
                 .register(Component.class, new ComponentSerializer())
                 .register(TransportType.class, new TransportTypeSerializer())
@@ -174,6 +177,7 @@ public final class LimboConfig {
                 .register(PingData.class, new PingDataSerializer())
                 .register(BossBar.class, new BossBarSerializer())
                 .register(Title.class, new TitleSerializer())
+                .register(PlayerEffect.class, new PlayerEffectSerializer())
                 .build();
     }
 }

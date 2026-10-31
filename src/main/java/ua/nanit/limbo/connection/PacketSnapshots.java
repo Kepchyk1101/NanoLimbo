@@ -33,6 +33,7 @@ import ua.nanit.limbo.protocol.packets.login.PacketLoginSuccess;
 import ua.nanit.limbo.protocol.packets.play.*;
 import ua.nanit.limbo.protocol.registry.Version;
 import ua.nanit.limbo.server.LimboServer;
+import ua.nanit.limbo.server.data.PlayerEffect;
 import ua.nanit.limbo.server.data.Title;
 import ua.nanit.limbo.util.ComponentUtils;
 import ua.nanit.limbo.util.UUIDUtils;
@@ -71,6 +72,7 @@ public class PacketSnapshots {
 
     public static PacketSnapshot PACKET_REGISTRY_DATA;
     private static Map<Version, List<PacketSnapshot>> PACKETS_REGISTRY_DATA;
+    private static final Map<Version, List<PacketSnapshot>> PACKETS_PLAYER_EFFECTS = new EnumMap<>(Version.class);
 
     public static PacketSnapshot PACKET_KNOWN_PACKS;
 
@@ -149,6 +151,19 @@ public class PacketSnapshots {
         PACKET_SPAWN_POSITION = PacketSnapshot.of(packetSpawnPosition);
         PACKET_PLAYER_ABILITIES = PacketSnapshot.of(playerAbilities);
         PACKET_PLAYER_INFO = PacketSnapshot.of(info);
+
+        PACKETS_PLAYER_EFFECTS.clear();
+        for (PlayerEffect effect : server.getConfig().getPlayerEffects()) {
+            List<Version> versions = Arrays.stream(Version.values())
+                    .filter(effect.type()::isSupported)
+                    .toList();
+            PacketEntityEffect packet = new PacketEntityEffect(packetLogin.getEntityId(),
+                    effect.type().getId(), effect.level() - 1, effect.particles(), effect.icon());
+            PacketSnapshot snapshot = PacketSnapshot.of(PacketEntityEffect.class, version -> packet, versions);
+            for (Version version : versions) {
+                PACKETS_PLAYER_EFFECTS.computeIfAbsent(version, ignored -> new ArrayList<>()).add(snapshot);
+            }
+        }
 
         PACKET_DECLARE_COMMANDS = PacketSnapshot.of(declareCommands);
 
@@ -294,5 +309,10 @@ public class PacketSnapshots {
     @Nullable
     public static List<PacketSnapshot> getPacketsRegistryData(@NonNull Version version) {
         return PACKETS_REGISTRY_DATA.get(version);
+    }
+
+    @NonNull
+    public static List<PacketSnapshot> getPacketsPlayerEffects(@NonNull Version version) {
+        return PACKETS_PLAYER_EFFECTS.getOrDefault(version, List.of());
     }
 }

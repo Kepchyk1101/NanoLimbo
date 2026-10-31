@@ -140,6 +140,7 @@ public class ClientConnection extends ChannelInboundHandlerAdapter {
         Runnable sendPlayPackets = () -> {
             writePacket(PacketSnapshots.PACKET_JOIN_GAME);
             writePacket(PacketSnapshots.PACKET_PLAYER_ABILITIES);
+            writePackets(PacketSnapshots.getPacketsPlayerEffects(clientVersion));
 
             if (clientVersion.less(Version.V1_9)) {
                 writePacket(PacketSnapshots.PACKET_PLAYER_POS_AND_LOOK_LEGACY);
