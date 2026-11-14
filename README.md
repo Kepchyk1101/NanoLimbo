@@ -66,9 +66,12 @@ The installation process is simple.
 4. The server will create `settings.yml` file, which is the server configuration. 
 5. Configure it as you want and restart the server.
 
+Setting `headerAndFooter.enable: false` clears any header and footer left by the
+previous server when joining limbo. The configured text is ignored while disabled.
+
 ### Permanent player effects
 
-For Minecraft **1.21+**, configure effects applied to every player on join:
+For Minecraft **1.16.4/1.16.5** and **1.21+**, configure effects applied to every player on join:
 
 ```yaml
 playerEffects:
@@ -78,7 +81,8 @@ playerEffects:
     icon: false
 ```
 
-Effects have infinite duration. `level` is **1–256**, where 1 means level I;
+Effects have infinite duration on 1.21+ and last about 3.4 years on 1.16.4/1.16.5.
+`level` is **1–256**, where 1 means level I;
 `particles` and `icon` default to `false`. Names are case-insensitive and accept
 the `minecraft:` prefix, for example `minecraft:night_vision`.
 Set `playerEffects: []` (the default) to disable the feature. Existing configs
@@ -98,16 +102,22 @@ BREATH_OF_THE_NAUTILUS
 ```
 
 `BREATH_OF_THE_NAUTILUS` requires **1.21.11+** and is skipped on older clients.
-Clients below 1.21 receive no effect packets. Invalid names or levels prevent
+On 1.16.4/1.16.5, effects introduced after `HERO_OF_THE_VILLAGE` are skipped.
+Other clients below 1.21 receive no effect packets. Invalid names or levels prevent
 startup with a configuration error. NanoLimbo does not simulate health, hunger,
 or other server-side effect mechanics.
 
 ### Return to lobby on movement or chat
 
 With the BungeeUtils proxy plugin, Minecraft **1.21.2+** players can return to a
-lobby by pressing a movement key, jumping, or sending a chat message.
-Chat messages trigger a return without being broadcast; commands keep their normal behavior.
-Movement and chat share the same switch and cooldown in NanoLimbo's `settings.yml`:
+lobby by pressing a movement key, jumping, turning the camera, or sending a chat message.
+Chat messages trigger a return without being broadcast. On 1.16.4/1.16.5, slash commands
+that reach limbo also trigger a return. Commands handled by the proxy keep their proxy behavior.
+Clients on **1.16.4/1.16.5** also support return on position changes, camera rotation, and chat.
+These clients receive a small flight speed while this feature is enabled, since their
+protocol does not report movement keys independently. An empty 3x3 chunk area around
+spawn is also sent once so the client can tick the player and report movement.
+Movement, camera rotation, and chat share the same switch and cooldown in NanoLimbo's `settings.yml`:
 
 ```yaml
 returnOnMovement:
@@ -136,8 +146,10 @@ Requests use the `bungeeutils:limbo` plugin channel with a single payload byte,
 `1`. Only requests from the player's current backend in `lobby.limboServers`
 are accepted. No server name or player identity is supplied in the payload.
 
-The feature is disabled by default. Mouse movement, sneak/sprint alone, and
-empty movement input do not trigger it. Protocols 1.21 and 1.21.1 have no movement/chat-return
+The feature is disabled by default. Initial position/camera synchronization after spawning
+and unchanged periodic position packets do not trigger it. On 1.21.2+, sneak/sprint alone
+and empty movement input do not trigger it. Moving the cursor
+inside a menu is not tracked. Protocols 1.21 and 1.21.1 have no movement/chat-return
 support. Older clients can still join normally. Restart both servers after
 updating their configurations and JARs.
 

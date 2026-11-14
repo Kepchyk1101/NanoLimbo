@@ -33,6 +33,9 @@ public class PacketChatInput implements PacketIn {
     @Override
     public void decode(@NonNull ByteMessage msg, @NonNull Version version) {
         message = msg.readString(256);
+        if (version == Version.V1_16_4) {
+            return; // Legacy chat contains only the message, without signing fields.
+        }
         // Consume signing and acknowledgement fields; the message is not broadcast.
         msg.skipBytes(Long.BYTES * 2); // Timestamp and salt.
         if (msg.readBoolean()) {

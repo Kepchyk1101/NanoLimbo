@@ -133,10 +133,10 @@ public final class LimboConfig {
             title = conf.node("title").get(Title.class);
         }
 
-        if (useHeaderAndFooter) {
-            playerListHeader = conf.node("headerAndFooter", "header").get(Component.class, Component.empty());
-            playerListFooter = conf.node("headerAndFooter", "footer").get(Component.class, Component.empty());
-        }
+        playerListHeader = useHeaderAndFooter
+                ? conf.node("headerAndFooter", "header").get(Component.class, Component.empty()) : Component.empty();
+        playerListFooter = useHeaderAndFooter
+                ? conf.node("headerAndFooter", "footer").get(Component.class, Component.empty()) : Component.empty();
 
         infoForwarding = conf.node("infoForwarding").get(InfoForwarding.class);
         readTimeout = conf.node("readTimeout").getLong(30000);

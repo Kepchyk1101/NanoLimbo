@@ -28,6 +28,9 @@ import ua.nanit.limbo.protocol.packets.PacketHandshake;
 import ua.nanit.limbo.protocol.packets.configuration.PacketFinishConfiguration;
 import ua.nanit.limbo.protocol.packets.configuration.PacketKnownPacks;
 import ua.nanit.limbo.protocol.packets.play.PacketPlayerInput;
+import ua.nanit.limbo.protocol.packets.play.PacketPlayerRotation;
+import ua.nanit.limbo.protocol.packets.play.PacketPlayerPosition;
+import ua.nanit.limbo.protocol.packets.play.PacketPlayerPositionAndRotation;
 import ua.nanit.limbo.protocol.packets.play.PacketChatInput;
 import ua.nanit.limbo.protocol.packets.login.PacketLoginAcknowledged;
 import ua.nanit.limbo.protocol.packets.login.PacketLoginPluginRequest;
@@ -193,9 +196,25 @@ public class PacketHandler {
     }
 
     public void handle(@NonNull ClientConnection conn, @NonNull PacketChatInput packet) {
+        // Legacy commands arrive here too and should request a lobby just like chat.
         if (!packet.getMessage().isEmpty()) {
             conn.requestLobby();
         }
+    }
+
+    public void handle(@NonNull ClientConnection conn, @NonNull PacketPlayerPosition packet) {
+        conn.onPlayerPosition(packet.getX(), packet.getY(), packet.getZ());
+    }
+
+    public void handle(@NonNull ClientConnection conn, @NonNull PacketPlayerPositionAndRotation packet) {
+        if (conn.getClientVersion() == Version.V1_16_4) {
+            conn.onPlayerPosition(packet.getX(), packet.getY(), packet.getZ());
+        }
+        conn.onPlayerRotation(packet.getYaw(), packet.getPitch());
+    }
+
+    public void handle(@NonNull ClientConnection conn, @NonNull PacketPlayerRotation packet) {
+        conn.onPlayerRotation(packet.getYaw(), packet.getPitch());
     }
 
     public void handle(@NonNull ClientConnection conn, @NonNull PacketPlayerInput packet) {

@@ -39,9 +39,16 @@ public class PacketEntityEffect implements PacketOut {
     @Override
     public void encode(@NonNull ByteMessage msg, @NonNull Version version) {
         msg.writeVarInt(entityId);
-        msg.writeVarInt(effectId);
-        msg.writeVarInt(amplifier);
-        msg.writeVarInt(-1); // Infinite duration; no periodic refresh is needed.
+        if (version == Version.V1_16_4) {
+            // 1.16.4/1.16.5 use one-based effect IDs and byte-sized amplifiers.
+            msg.writeByte(effectId + 1);
+            msg.writeByte(amplifier);
+            msg.writeVarInt(Integer.MAX_VALUE); // About 3.4 years; -1 is not infinite here.
+        } else {
+            msg.writeVarInt(effectId);
+            msg.writeVarInt(amplifier);
+            msg.writeVarInt(-1); // Infinite duration.
+        }
         msg.writeByte((particles ? 0x02 : 0) | (icon ? 0x04 : 0));
     }
 }

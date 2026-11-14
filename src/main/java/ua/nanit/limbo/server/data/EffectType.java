@@ -69,6 +69,9 @@ public enum EffectType {
     private final int id;
 
     public boolean isSupported(Version version) {
+        if (version == Version.V1_16_4) {
+            return id <= HERO_OF_THE_VILLAGE.id;
+        }
         return version.moreOrEqual(this == BREATH_OF_THE_NAUTILUS ? Version.V1_21_11 : Version.V1_21);
     }
 }

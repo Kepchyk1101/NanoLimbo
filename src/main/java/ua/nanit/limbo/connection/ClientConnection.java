@@ -63,6 +63,13 @@ public class ClientConnection extends ChannelInboundHandlerAdapter {
     private SocketAddress address;
     private boolean lobbyRequestSent;
     private long lastLobbyRequestNanos;
+    private boolean rotationInitialized;
+    private float lastYaw;
+    private float lastPitch;
+    private boolean positionInitialized;
+    private double lastX;
+    private double lastY;
+    private double lastZ;
 
     @Setter
     private int velocityLoginMessageId = -1;
@@ -138,6 +145,8 @@ public class ClientConnection extends ChannelInboundHandlerAdapter {
 
     public void spawnPlayer() {
         updateState(State.PLAY);
+        rotationInitialized = false;
+        positionInitialized = false;
 
         Runnable sendPlayPackets = () -> {
             writePacket(PacketSnapshots.PACKET_JOIN_GAME);
@@ -186,6 +195,10 @@ public class ClientConnection extends ChannelInboundHandlerAdapter {
                 writePacket(PacketSnapshots.PACKET_START_WAITING_CHUNKS);
 
                 writePackets(PacketSnapshots.PACKETS_CHUNKS);
+            } else if (clientVersion == Version.V1_16_4 && server.getConfig().isUseReturnOnMovement()) {
+                // Legacy clients need loaded chunks to tick the player and send movement.
+                writePacket(PacketSnapshots.PACKET_CHUNK_CACHE_CENTER_LEGACY);
+                writePackets(PacketSnapshots.PACKETS_CHUNKS_LEGACY);
             }
 
             sendKeepAlive();
@@ -198,9 +211,34 @@ public class ClientConnection extends ChannelInboundHandlerAdapter {
         }
     }
 
+    public void onPlayerPosition(double x, double y, double z) {
+        // Ignore the spawn synchronization and unchanged periodic position packets.
+        boolean changed = positionInitialized && (Math.abs(x - lastX) > 0.0001
+                || Math.abs(y - lastY) > 0.0001 || Math.abs(z - lastZ) > 0.0001);
+        lastX = x;
+        lastY = y;
+        lastZ = z;
+        positionInitialized = true;
+        if (changed) {
+            requestLobby();
+        }
+    }
+
+    public void onPlayerRotation(float yaw, float pitch) {
+        // The first rotation after spawning establishes the client's initial view.
+        boolean changed = rotationInitialized && (yaw != lastYaw || pitch != lastPitch);
+        lastYaw = yaw;
+        lastPitch = pitch;
+        rotationInitialized = true;
+        if (changed) {
+            requestLobby();
+        }
+    }
+
     public void requestLobby() {
         if (!server.getConfig().isUseReturnOnMovement() || state != State.PLAY
-                || clientVersion.less(Version.V1_21_2) || !isConnected()) {
+                || (clientVersion != Version.V1_16_4 && clientVersion.less(Version.V1_21_2))
+                || !isConnected()) {
             return;
         }
 

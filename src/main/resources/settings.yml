@@ -31,6 +31,7 @@ playerList:
 
 # Whether to display header and footer in player list
 # For 1.8+ clients
+# When disabled, clears the previous server's header/footer on join.
 headerAndFooter:
   enable: true
   header: "<white>Welcome!"
@@ -44,7 +45,8 @@ headerAndFooter:
 # Spectator works on 1.8+ clients
 gameMode: 3
 
-# Permanent effects applied on join, for 1.21+ clients only.
+# Permanent effects applied on join, for 1.16.4/1.16.5 and 1.21+ clients.
+# On 1.16.4/1.16.5, effects last about 3.4 years; newer unavailable effects are skipped.
 # Empty list disables effects. Names are case-insensitive; minecraft: prefixes are accepted.
 # Level is 1-256 (1 = effect level I). Particles and HUD icon default to false.
 # Effects unavailable on the client's version are skipped.
@@ -56,10 +58,13 @@ gameMode: 3
 #     icon: false
 playerEffects: []
 
-# Return to a lobby managed by BungeeUtils on WASD/jump or a chat message (1.21.2+ only).
+# Return to a lobby managed by BungeeUtils on movement, camera rotation, or chat (1.16.4/1.16.5 and 1.21.2+).
+# 1.16.4/1.16.5 movement tracking uses small flight speed and empty spawn chunks.
 # Requires BungeeUtils with this backend listed in lobby.limboServers.
-# Chat messages trigger a return without being broadcast. Commands keep their normal behavior.
-# Mouse movement, sneak/sprint alone, and empty movement input do not trigger a return.
+# Chat messages trigger a return without being broadcast; 1.16.4/1.16.5 commands also trigger a return.
+# Commands handled by the proxy are not passed to limbo.
+# Initial position/camera synchronization and unchanged position packets do not trigger a return.
+# On 1.21.2+, sneak/sprint alone and empty movement input do not trigger a return.
 returnOnMovement:
   enable: false
   cooldownMillis: 2000

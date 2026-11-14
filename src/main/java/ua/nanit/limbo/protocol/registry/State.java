@@ -155,7 +155,23 @@ public enum State {
     },
     PLAY {
         {
+            serverBound.register(PacketPlayerPosition::new,
+                    map(0x12, V1_16_4, V1_16_4)
+            );
+            serverBound.register(PacketPlayerRotation::new,
+                    map(0x14, V1_16_4, V1_16_4),
+                    map(0x1E, V1_21_2, V1_21_5),
+                    map(0x1F, V1_21_6, V1_21_11),
+                    map(0x20, V26_1, Version.getMax())
+            );
+            serverBound.register(PacketPlayerPositionAndRotation::new,
+                    map(0x13, V1_16_4, V1_16_4),
+                    map(0x1D, V1_21_2, V1_21_5),
+                    map(0x1E, V1_21_6, V1_21_11),
+                    map(0x1F, V26_1, Version.getMax())
+            );
             serverBound.register(PacketChatInput::new,
+                    map(0x03, V1_16_4, V1_16_4),
                     map(0x07, V1_21_2, V1_21_5),
                     map(0x08, V1_21_6, V1_21_11),
                     map(0x09, V26_1, Version.getMax())
@@ -273,6 +289,7 @@ public enum State {
                     map(0x40, V26_1, Version.getMax())
             );
             clientBound.register(PacketEntityEffect::new,
+                    map(0x59, V1_16_4, V1_16_4),
                     map(0x76, V1_21, V1_21),
                     map(0x7D, V1_21_2, V1_21_7),
                     map(0x82, V1_21_9, V1_21_11),
@@ -461,6 +478,12 @@ public enum State {
                     map(0x23, V1_21_2, V1_21_4),
                     map(0x22, V1_21_5, V1_21_7),
                     map(0x26, V1_21_9, Version.getMax())
+            );
+            clientBound.register(PacketChunkCacheCenter::new,
+                    map(0x40, V1_16_4, V1_16_4)
+            );
+            clientBound.register(PacketEmptyChunkLegacy::new,
+                    map(0x20, V1_16_4, V1_16_4)
             );
             clientBound.register(PacketChunkWithLight::new,
                     map(0x25, V1_20_3, V1_20_3),

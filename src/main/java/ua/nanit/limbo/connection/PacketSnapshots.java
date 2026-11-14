@@ -82,6 +82,8 @@ public class PacketSnapshots {
     public static PacketSnapshot PACKET_FINISH_CONFIGURATION;
 
     public static List<PacketSnapshot> PACKETS_CHUNKS;
+    public static List<PacketSnapshot> PACKETS_CHUNKS_LEGACY;
+    public static PacketSnapshot PACKET_CHUNK_CACHE_CENTER_LEGACY;
     public static PacketSnapshot PACKET_START_WAITING_CHUNKS;
 
     public static void initPackets(@NonNull LimboServer server) {
@@ -150,7 +152,18 @@ public class PacketSnapshots {
         PACKET_PLAYER_POS_AND_LOOK_LEGACY = PacketSnapshot.of(positionAndLookLegacy);
         PACKET_PLAYER_POS_AND_LOOK = PacketSnapshot.of(positionAndLook);
         PACKET_SPAWN_POSITION = PacketSnapshot.of(packetSpawnPosition);
-        PACKET_PLAYER_ABILITIES = PacketSnapshot.of(playerAbilities);
+        PACKET_PLAYER_ABILITIES = PacketSnapshot.of(PacketPlayerAbilities.class, version -> {
+            if (version != Version.V1_16_4 || !server.getConfig().isUseReturnOnMovement()) {
+                return playerAbilities;
+            }
+            // Legacy clients expose movement through coordinates, so allow a small displacement.
+            PacketPlayerAbilities legacyAbilities = new PacketPlayerAbilities();
+            legacyAbilities.setFlying(true);
+            legacyAbilities.setCanFly(true);
+            legacyAbilities.setFlyingSpeed(0.05F);
+            legacyAbilities.setFieldOfView(0.1F);
+            return legacyAbilities;
+        });
         PACKET_PLAYER_INFO = PacketSnapshot.of(info);
 
         PACKETS_PLAYER_EFFECTS.clear();
@@ -171,12 +184,9 @@ public class PacketSnapshots {
         PACKET_RETURN_TO_LOBBY = PacketSnapshot.of(new PacketPluginMessage(
                 LimboConstants.LOBBY_RETURN_CHANNEL, new byte[]{1}));
 
-        if (server.getConfig().isUseHeaderAndFooter()) {
-            PacketPlayerListHeader header = new PacketPlayerListHeader();
-            header.setHeader(server.getConfig().getPlayerListHeader());
-            header.setFooter(server.getConfig().getPlayerListFooter());
-            PACKET_HEADER_AND_FOOTER = PacketSnapshot.of(header);
-        }
+        // Send empty components when disabled to clear the previous server's header/footer.
+        PACKET_HEADER_AND_FOOTER = PacketSnapshot.of(new PacketPlayerListHeader(
+                server.getConfig().getPlayerListHeader(), server.getConfig().getPlayerListFooter()));
 
         if (server.getConfig().isUseBrandName()) {
             PacketPluginMessage pluginMessage = new PacketPluginMessage();
@@ -296,6 +306,8 @@ public class PacketSnapshots {
         int chunkEdgeSize = 1;
 
         List<PacketSnapshot> chunks = new ArrayList<>();
+        List<PacketSnapshot> legacyChunks = new ArrayList<>();
+        PACKET_CHUNK_CACHE_CENTER_LEGACY = PacketSnapshot.of(new PacketChunkCacheCenter(), Version.V1_16_4);
         // Make multiple chunks for edges
         for (int chunkX = chunkXOffset - chunkEdgeSize; chunkX <= chunkXOffset + chunkEdgeSize; ++chunkX) {
             for (int chunkZ = chunkZOffset - chunkEdgeSize; chunkZ <= chunkZOffset + chunkEdgeSize; ++chunkZ) {
@@ -305,9 +317,13 @@ public class PacketSnapshots {
                 packetChunkWithLight.setDimension(versionedDimension);
 
                 chunks.add(PacketSnapshot.of(packetChunkWithLight));
+                if (server.getConfig().isUseReturnOnMovement()) {
+                    legacyChunks.add(PacketSnapshot.of(new PacketEmptyChunkLegacy(chunkX, chunkZ), Version.V1_16_4));
+                }
             }
         }
         PACKETS_CHUNKS = chunks;
+        PACKETS_CHUNKS_LEGACY = legacyChunks;
     }
 
     @Nullable
