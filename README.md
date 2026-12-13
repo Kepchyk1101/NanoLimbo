@@ -40,6 +40,7 @@ Symbol `X` means all minor versions.
 - [x] 1.21.X &nbsp; *(incl. 1.21.2, 1.21.3, 1.21.4, 1.21.5, 1.21.6, 1.21.7, 1.21.8, 1.21.9, 1.21.10, 1.21.11)*
 - [x] 26.1.X
 - [x] 26.2
+- [x] 26.3
 
 The server **doesn't** support snapshots.
 
@@ -110,14 +111,17 @@ or other server-side effect mechanics.
 ### Return to lobby on movement or chat
 
 With the BungeeUtils proxy plugin, Minecraft **1.21.2+** players can return to a
-lobby by pressing a movement key, jumping, turning the camera, or sending a chat message.
+lobby by pressing a movement key, jumping, turning the camera, clicking the mouse, or sending a chat message.
+Left click always triggers a return. Right click triggers it only when the client reports it:
+while holding an item or looking at a block. Vanilla clients send nothing for an empty-hand
+right click into the air, and spectators never send item use.
 Chat messages trigger a return without being broadcast. On 1.16.4/1.16.5, slash commands
 that reach limbo also trigger a return. Commands handled by the proxy keep their proxy behavior.
 Clients on **1.16.4/1.16.5** also support return on position changes, camera rotation, and chat.
 These clients receive a small flight speed while this feature is enabled, since their
 protocol does not report movement keys independently. An empty 3x3 chunk area around
 spawn is also sent once so the client can tick the player and report movement.
-Movement, camera rotation, and chat share the same switch and cooldown in NanoLimbo's `settings.yml`:
+Movement, camera rotation, clicks, and chat share the same switch and cooldown in NanoLimbo's `settings.yml`:
 
 ```yaml
 returnOnMovement:

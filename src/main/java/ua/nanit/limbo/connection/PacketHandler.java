@@ -27,6 +27,7 @@ import ua.nanit.limbo.protocol.ByteMessage;
 import ua.nanit.limbo.protocol.packets.PacketHandshake;
 import ua.nanit.limbo.protocol.packets.configuration.PacketFinishConfiguration;
 import ua.nanit.limbo.protocol.packets.configuration.PacketKnownPacks;
+import ua.nanit.limbo.protocol.packets.play.PacketPlayerClick;
 import ua.nanit.limbo.protocol.packets.play.PacketPlayerInput;
 import ua.nanit.limbo.protocol.packets.play.PacketPlayerRotation;
 import ua.nanit.limbo.protocol.packets.play.PacketPlayerPosition;
@@ -215,6 +216,10 @@ public class PacketHandler {
 
     public void handle(@NonNull ClientConnection conn, @NonNull PacketPlayerRotation packet) {
         conn.onPlayerRotation(packet.getYaw(), packet.getPitch());
+    }
+
+    public void handle(@NonNull ClientConnection conn, @NonNull PacketPlayerClick packet) {
+        conn.requestLobby();
     }
 
     public void handle(@NonNull ClientConnection conn, @NonNull PacketPlayerInput packet) {
